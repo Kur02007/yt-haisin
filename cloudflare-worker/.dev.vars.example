@@ -1,0 +1,12 @@
+# ローカル開発 (wrangler dev) 用のシークレット設定例
+# 本番環境では `npx wrangler secret put <KEY>` で登録してください。
+DISCORD_BOT_TOKEN=
+DISCORD_APPLICATION_ID=
+DISCORD_PUBLIC_KEY=
+YOUTUBE_API_KEY=
+YOUTUBE_WEBHOOK_SECRET=
+TWITCH_CLIENT_ID=
+TWITCH_CLIENT_SECRET=
+TWITCH_WEBHOOK_SECRET=
+# 任意: エラー通知を送りたいDiscord Webhook URL
+ERROR_WEBHOOK_URL=

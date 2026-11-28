@@ -1,0 +1,45 @@
+name = "yt-haisin-bot"
+main = "src/index.ts"
+compatibility_date = "2026-11-01"
+
+[vars]
+# デプロイ後の Workers URL (または独自ドメイン) に書き換えてください
+CALLBACK_URL = "https://yt-haisin-bot.ku1o.workers.dev/webhook/youtube"
+TWITCH_CALLBACK_URL = "https://yt-haisin-bot.ku1o.workers.dev/webhook/twitch"
+
+ENABLE_LIVE_POLLING = "true"
+MAX_CHANNELS_PER_GUILD = "20"
+SUBSCRIPTION_RENEW_BEFORE_DAYS = "5"
+SUBSCRIPTION_WARNING_HOURS = "24"
+SUBSCRIPTION_CRITICAL_HOURS = "6"
+
+# 1. Cloudflare D1 (PostgreSQL の代替)
+[[d1_databases]]
+binding = "DB"
+database_name = "yt-haisin-db"
+database_id = "5cfb6e0c-b273-4708-98b1-fc916354253b"
+
+# 2. Cloudflare KV (Twitch トークン・ハンドルキャッシュ等)
+[[kv_namespaces]]
+binding = "CACHE"
+id = "8f96b4013f0949b28e0a2cd8d76175cf"
+
+# 3. Cloudflare Queues (Celery の代替: 非同期通知・遅延チェック・ポーリング分散)
+[[queues.producers]]
+binding = "TASK_QUEUE"
+queue = "yt-haisin-tasks"
+
+[[queues.consumers]]
+queue = "yt-haisin-tasks"
+max_batch_size = 5
+max_batch_timeout = 5
+max_retries = 3
+
+# 4. Cron Triggers (Celery Beat の代替: 無料枠上限5本のうち4本使用)
+[triggers]
+crons = [
+  "*/2 * * * *", # 2分ごと: YouTube ライブ状態ポーリング
+  "7 * * * *",   # 毎時07分: YouTube WebSub 購読更新・確認
+  "37 * * * *",  # 毎時37分: Twitch EventSub 購読整合性チェック
+  "0 3 * * *"    # 毎日03:00 UTC: 古い履歴・重複排除ログの削除
+]

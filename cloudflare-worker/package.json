@@ -1,0 +1,25 @@
+{
+  "name": "yt-haisin-bot-cloudflare",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "register-commands": "tsx scripts/register_commands.ts"
+  },
+  "dependencies": {
+    "discord-interactions": "^4.1.0",
+    "fast-xml-parser": "^4.5.0",
+    "hono": "^4.6.14"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20241112.0",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2",
+    "vitest": "^2.1.6",
+    "wrangler": "^3.91.0"
+  }
+}
