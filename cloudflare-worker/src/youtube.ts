@@ -288,7 +288,10 @@ export async function getCurrentLiveVideoId(channelId: string): Promise<string |
       },
       redirect: "follow",
     });
-    if (resp.status !== 200) return null;
+    if (resp.status !== 200) {
+      console.log(`[live_poller] ${channelId} HTTP ${resp.status}`);
+      return null;
+    }
     const html = await resp.text();
     if (!IS_LIVE_RE.test(html)) return null;
     const match = CANONICAL_WATCH_RE.exec(html);
@@ -340,8 +343,8 @@ export async function renewYoutubeSubscription(
     detailsUrl.searchParams.set("hub.secret", env.YOUTUBE_WEBHOOK_SECRET);
   }
 
-  let state = broadcaster.subscription_state;
-  let expiresAt = broadcaster.subscription_expires_at;
+  let state = "unknown";
+  let expiresAt: string | null = null;
 
   try {
     const statusResp = await fetch(detailsUrl.toString(), { redirect: "manual" });
@@ -384,6 +387,7 @@ export async function renewYoutubeSubscription(
     redirect: "manual",
   });
 
+  console.log(`[websub] subscribe ${broadcaster.channel_id} -> HTTP ${subResp.status}`);
   const now = utcIsoNow();
   if (subResp.status === 202 || subResp.status === 204) {
     await env.DB.prepare(

@@ -31,7 +31,7 @@ queue = "yt-haisin-tasks"
 
 [[queues.consumers]]
 queue = "yt-haisin-tasks"
-max_batch_size = 5
+max_batch_size = 1
 max_batch_timeout = 5
 max_retries = 3
 
@@ -43,3 +43,7 @@ crons = [
   "37 * * * *",  # 毎時37分: Twitch EventSub 購読整合性チェック
   "0 3 * * *"    # 毎日03:00 UTC: 古い履歴・重複排除ログの削除
 ]
+
+[observability.logs]
+enabled = true
+invocation_logs = true

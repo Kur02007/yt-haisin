@@ -82,6 +82,7 @@ app.post("/webhook/youtube", async (c) => {
     return c.text("No entries", 200);
   }
 
+  console.log(`[webhook/youtube] received video=${videoData.video_id} channel=${videoData.channel_id}`);
   await c.env.TASK_QUEUE.send({ type: "youtube_livestream", video: videoData });
   return c.text("OK", 200);
 });

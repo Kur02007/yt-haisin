@@ -11,6 +11,7 @@ async function runLivePolling(env: Env): Promise<void> {
     "SELECT channel_id FROM broadcasters WHERE platform = 'youtube' AND is_active != 0"
   ).all<{ channel_id: string }>();
 
+  console.log(`[cron] live polling enqueuing ${results.length} channels`);
   if (results.length === 0) return;
 
   // キューに分割投入することで、Workers 無料枠の 10ms CPU / 50 サブリクエスト制限を超えないようにする
@@ -28,6 +29,7 @@ async function runYoutubeWebSubRenewal(env: Env): Promise<void> {
     "SELECT * FROM broadcasters WHERE platform = 'youtube' AND is_active != 0 AND subscription_blocked = 0"
   ).all<BroadcasterRow>();
 
+  console.log(`[cron] youtube websub renewal checking ${results.length} channels`);
   for (const b of results) {
     await renewYoutubeSubscription(env, b);
   }
@@ -49,6 +51,7 @@ export async function handleScheduled(
   env: Env
 ): Promise<void> {
   try {
+    console.log(`[cron] triggered: ${controller.cron}`);
     switch (controller.cron) {
       case "*/2 * * * *":
         await runLivePolling(env);

@@ -56,7 +56,10 @@ async function processYoutubeLivestream(env: Env, video: VideoData): Promise<voi
   await updateBroadcasterName(env.DB, "youtube", video.channel_id, video.author_name);
 
   const inserted = await recordLiveStream(env.DB, video.video_id, video.title);
-  if (!inserted) return;
+  if (!inserted) {
+    console.log(`[youtube] duplicate skipped video=${video.video_id}`);
+    return;
+  }
 
   const subs = await getSubscriptionsForChannel(env.DB, "youtube", video.channel_id);
   if (subs.length === 0) return;
@@ -79,6 +82,7 @@ async function processYoutubeLivestream(env: Env, video: VideoData): Promise<voi
       "youtube",
       lang
     );
+    console.log(`[youtube] discord send channel=${sub.discord_channel_id} video=${video.video_id} result=${result}`);
     if (result === "ok") {
       await resetSubscriptionFailCount(env.DB, sub.id);
     } else if (result === "channel_missing") {
@@ -131,6 +135,7 @@ async function processMembersRecheck(
 async function processPollChannel(env: Env, channelId: string): Promise<void> {
   const videoId = await getCurrentLiveVideoId(channelId);
   if (!videoId) return;
+  console.log(`[poll] live detected channel=${channelId} video=${videoId}`);
   if (await isLiveStreamKnown(env.DB, videoId)) return;
 
   const details = await fetchVideoDetails(env, videoId);
@@ -215,6 +220,7 @@ async function processTwitchOnline(
       "twitch",
       lang
     );
+    console.log(`[twitch] discord send channel=${sub.discord_channel_id} stream=${event.id} result=${result}`);
     if (result === "ok") {
       await resetSubscriptionFailCount(env.DB, sub.id);
       if (messageId) {
