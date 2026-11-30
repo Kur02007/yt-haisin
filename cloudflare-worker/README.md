@@ -7,7 +7,7 @@ ConoHa VPS（Docker Compose 7コンテナ）で常駐稼働していた配信通
 - **FastAPI (`main.py`)** → Cloudflare Workers + Hono (`/webhook/youtube`, `/webhook/twitch`)
 - **PostgreSQL** → Cloudflare D1 (`schema.sql`)
 - **Celery Worker + Redis** → Cloudflare Queues + KV
-- **Celery Beat** → Cron Triggers（2分ごとのライブポーリング `*/2 * * * *`、毎時WebSub更新、毎時Twitch確認、日次クリーンアップ）
+- **Celery Beat** → Cron Triggers（5分ごとのライブポーリング `*/5 * * * *`、毎時WebSub更新、毎時Twitch確認、日次クリーンアップ）
 - **Discord Bot (`bot.py`)** → Discord HTTP Interactions (`/interactions`) ※常駐WebSocket不要
 - **管理画面 (`admin_app.py`)** → 移行対象外（削除）
 

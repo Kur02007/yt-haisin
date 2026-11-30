@@ -121,9 +121,13 @@ export async function sendStreamNotification(
       return { result: "ok", messageId: json?.id ?? null };
     }
     if (resp.status === 404) {
+      console.log(`[discord] 404 channel_missing channel=${channelId}`);
       return { result: "channel_missing", messageId: null };
     }
-    const body = (await resp.json().catch(() => null)) as { code?: number } | null;
+    const errText = await resp.text().catch(() => "");
+    console.log(`[discord] send failed status=${resp.status} channel=${channelId} body=${errText.slice(0, 200)}`);
+    let body: { code?: number } | null = null;
+    try { body = JSON.parse(errText); } catch {}
     if (body?.code === DISCORD_UNKNOWN_CHANNEL) {
       return { result: "channel_missing", messageId: null };
     }

@@ -38,7 +38,7 @@ max_retries = 3
 # 4. Cron Triggers (Celery Beat の代替: 無料枠上限5本のうち4本使用)
 [triggers]
 crons = [
-  "*/2 * * * *", # 2分ごと: YouTube ライブ状態ポーリング
+  "*/5 * * * *", # 5分ごと: YouTube ライブ状態ポーリング
   "7 * * * *",   # 毎時07分: YouTube WebSub 購読更新・確認
   "37 * * * *",  # 毎時37分: Twitch EventSub 購読整合性チェック
   "0 3 * * *"    # 毎日03:00 UTC: 古い履歴・重複排除ログの削除

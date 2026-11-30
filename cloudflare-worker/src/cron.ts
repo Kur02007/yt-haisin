@@ -53,7 +53,7 @@ export async function handleScheduled(
   try {
     console.log(`[cron] triggered: ${controller.cron}`);
     switch (controller.cron) {
-      case "*/2 * * * *":
+      case "*/5 * * * *":
         await runLivePolling(env);
         break;
       case "7 * * * *":

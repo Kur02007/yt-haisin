@@ -67,6 +67,7 @@ app.post("/webhook/youtube", async (c) => {
 
   const valid = await verifyYoutubeSignature(body, signature, c.env.YOUTUBE_WEBHOOK_SECRET);
   if (!valid) {
+    console.log(`[webhook/youtube] signature failed header=${signature ?? "none"}`);
     return c.body(null, 403);
   }
 
@@ -74,7 +75,8 @@ app.post("/webhook/youtube", async (c) => {
   let videoData;
   try {
     videoData = parseAtomFeed(xmlText);
-  } catch {
+  } catch (e) {
+    console.log(`[webhook/youtube] xml parse error: ${String(e)}`);
     return c.text("OK", 200);
   }
 
